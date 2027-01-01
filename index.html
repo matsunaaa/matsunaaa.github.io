@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emily Wu</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+    
+    <nav>
+      <div style="font-family: var(--font-display); font-size: 0.7rem; color: var(--p2-blue);">
+        <span class="nav-alien">👽</span> EMILY WU
+      </div>
+      <div class="nav-links">
+        <a href="#gallery">Workbench</a>
+        <a href="sidequests.html">Art & Crafts</a>
+        <a href="about.html">About</a>
+      </div>
+    </nav>
+
+    <section id="intro" class="intro-layout">
+      <div class="intro-content">
+        <div class="hero-row">
+          <h1 class="hero-title">I build stuff.</h1>
+          <div class="hero-deco">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="var(--p2-magenta)">
+              <path d="M12 2l1.5 7.5L21 12l-7.5 1.5L12 21l-1.5-7.5L3 12l7.5-1.5z"/>
+            </svg>
+          </div>
+        </div>
+        <p class="lead-text">
+          Welcome to my makerspace👽!<span class="cursor-blink">▌</span>
+        </p>
+        <div style="margin-top: 1.25rem;">
+          <a href="mailto:Emilywu08@outlook.com" class="btn">Say Hello</a>
+          <a href="#" class="btn btn-secondary" style="margin-left: 0.75rem;">View Resume</a>
+        </div>
+      </div>
+      <div class="hero-scatter">
+        <div class="scatter-item" style="top: 0; left: 10px; width: 80px; height: 80px; transform: rotate(-5deg); z-index: 3;">
+          <img src="images/hero.jpg" alt="">
+        </div>
+        <div class="scatter-item" style="top: 50px; left: 100px; width: 65px; height: 65px; transform: rotate(10deg); z-index: 2;">
+          <img src="images/zab.jpg" alt="">
+        </div>
+        <div class="scatter-item" style="top: 110px; left: 30px; width: 55px; height: 60px; transform: rotate(-8deg); z-index: 1;">
+          <img src="images/zib.jpg" alt="">
+        </div>
+        <div class="scatter-item" style="top: 0; left: 115px; width: 70px; height: 50px; transform: rotate(15deg); z-index: 0;">
+          <img src="images/zip.jpg" alt="">
+        </div>
+        <div class="scatter-item" style="top: 120px; left: 110px; width: 50px; height: 50px; transform: rotate(-3deg); z-index: 0;">
+          <img src="images/smol.jpg" alt="">
+        </div>
+      </div>
+    </section>
+
+<section id="gallery">
+      <div class="section-title-row">
+        <div class="title-deco">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="var(--p2-magenta)">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+        <h2 class="section-title">The Workbench</h2>
+      </div>
+      
+      <div class="filter-bar" id="filter-container">
+        <button class="filter-btn active" data-filter="all">All Builds</button>
+        <button class="filter-btn" data-filter="hardware">Hardware & Embedded</button>
+        <button class="filter-btn" data-filter="aerospace">Aerospace</button>
+        <button class="filter-btn" data-filter="software">Software</button>
+        <button class="filter-btn" data-filter="ML">ML</button>
+        <button class="filter-btn" data-filter="audio">Audio</button>
+        <button class="filter-btn" data-filter="research">Research</button>
+        <button class="filter-btn" data-filter="sidequest">Sidequests</button>
+      </div>
+
+      <div id="project-container"></div>
+    </section>
+
+  </div> 
+
+  <script src="projects.js"></script>
+  <script>
+
+
+    /* RENDER FUNCTION */
+    const container = document.getElementById('project-container');
+
+    function updateMasonryItem(card) {
+      const marginBottom = parseFloat(getComputedStyle(card).marginBottom) || 16;
+      const span = Math.ceil(card.getBoundingClientRect().height + marginBottom);
+      card.style.gridRowEnd = `span ${span}`;
+    }
+
+    const masonryObserver = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        updateMasonryItem(entry.target);
+      }
+    });
+
+    function renderProjects(filterCategory) {
+      // Clear current projects and unobserve old cards
+      masonryObserver.disconnect();
+      container.innerHTML = '';
+
+      // Filter the array
+      const filteredProjects = filterCategory === 'all' 
+        ? projects 
+        : projects.filter(p => p.category === filterCategory);
+
+      // Build HTML for each project
+      filteredProjects.forEach(project => {
+        // Build the tags HTML
+        const tagsHtml = project.tags.map(tag => `<span class="tag tag-hw">${tag}</span>`).join('');
+        
+        // Handle Image vs Placeholder
+        const imageHtml = project.imageUrl 
+          ? `<img src="${project.imageUrl}" alt="${project.imageAlt}" style="width:100%; height:100%; object-fit:cover; border: 2px solid var(--shell-border);">`
+          : `<div>IMG_REF:<br/>${project.imageAlt}</div>`;
+
+        // Create the card
+        const card = document.createElement('div');
+        card.className = 'project-row fade-in';
+        card.innerHTML = `
+          <div class="project-image">
+            ${imageHtml}
+          </div>
+          <div class="project-content">
+            <h3 class="project-title">${project.title}</h3>
+            <div style="margin-bottom: 0.6rem;">
+              ${tagsHtml}
+            </div>
+            <p>${project.description}</p>
+            <div class="project-links">
+              ${project.links.map(l => `<a href="${l.url}" class="project-link">${l.text} →</a>`).join('')}
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+        masonryObserver.observe(card);
+        updateMasonryItem(card);
+      });
+    }
+
+    /* BUTTON LOGIC */
+    const buttons = document.querySelectorAll('.filter-btn');
+    
+    buttons.forEach(button => {
+      button.addEventListener('click', () => {
+        // Remove active class from all buttons
+        buttons.forEach(btn => btn.classList.remove('active'));
+        // Add active class to clicked button
+        button.classList.add('active');
+        // Re-render based on data-filter attribute
+        renderProjects(button.getAttribute('data-filter'));
+      });
+    });
+
+    // Initial render of all projects on page load
+    renderProjects('all');
+    </script>
+
+    <footer>
+      <div>
+        <strong>EMILY WU</strong> // PORTFOLIO
+      </div>
+      <div class="footer-deco">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="var(--p2-sky)">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+      </div>
+      <div>
+        <a href="sidequests.html" style="margin-left: 0; text-decoration: underline;">Art</a>
+        <a href="about.html" style="margin-left: 1.25rem; text-decoration: underline;">About</a>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>
